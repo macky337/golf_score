@@ -1,5 +1,11 @@
 # 変更履歴
 
+## [2026-12-01] v1.0.328
+
+### 更新
+
+- feat: allow opting out of pair matches per round
+
 ## [2026-12-01]
 
 ### 追加機能
