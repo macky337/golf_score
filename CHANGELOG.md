@@ -1,5 +1,11 @@
 # 変更履歴
 
+## [2026-12-01] v1.0.329
+
+### 更新
+
+- fix: exclude unconfigured pairs from match scoring
+
 ## [2026-12-01] v1.0.328
 
 ### 更新
