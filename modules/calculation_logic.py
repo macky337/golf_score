@@ -136,7 +136,7 @@ def calculate_player_points(player_data, player_ids, handicaps, total_only_set, 
         for j in range(i+1, len(player_ids)):
             pid_i = player_ids[i]
             pid_j = player_ids[j]
-            if is_match_excluded(rules, pid_i, pid_j):
+            if is_match_excluded(rules, pid_i, pid_j, handicaps):
                 continue
             data_i = player_data[pid_i]
             data_j = player_data[pid_j]

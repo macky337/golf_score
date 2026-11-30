@@ -50,7 +50,10 @@ def normalize_rules(value=None):
     return rules
 
 
-def is_match_excluded(rules, player1, player2):
+def is_match_excluded(rules, player1, player2, handicaps=None):
+    # 設定レコードのないペアをハンデ0の対戦として補完しない。
+    if handicaps is not None and (player1, player2) not in handicaps and (player2, player1) not in handicaps:
+        return True
     return any(set(pair) == {player1, player2}
                for pair in (rules or {}).get("excluded_match_pairs", []))
 
