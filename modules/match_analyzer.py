@@ -1,5 +1,6 @@
 import copy
 import pandas as pd
+from modules.competition_rules import is_match_excluded
 from modules.score_calculator import calc_match_points
 
 def create_match_matrix(player_data, handicaps, total_only_set, rules=None):
@@ -24,6 +25,10 @@ def create_match_matrix(player_data, handicaps, total_only_set, rules=None):
                 pid_i = player_ids[i]
                 pid_j = player_ids[j]
                 if i < j:
+                    if is_match_excluded(rules, pid_i, pid_j):
+                        matrix[players[i]][players[j]] = "対戦なし"
+                        matrix[players[j]][players[i]] = "対戦なし"
+                        continue
                     pair_key = frozenset([pid_i, pid_j])
                     pts = calc_match_points(
                         raw_data[pid_i], raw_data[pid_j],
@@ -56,6 +61,8 @@ def create_detailed_match_results(player_data, handicaps, total_only_set, rules=
             # Total Onlyモードかどうかを判定
             is_total_only = frozenset([pid_i, pid_j]) in total_only_set
             handicap_str = f"{handicap_ij} vs {handicap_ji}"
+            if is_match_excluded(rules, pid_i, pid_j):
+                handicap_str = "対戦なし"
             if is_total_only:
                 handicap_str += " (Total Only)"
             matches.append(match_name)
@@ -73,6 +80,10 @@ def create_detailed_match_results(player_data, handicaps, total_only_set, rules=
             data_i = player_data[pid_i]
             data_j = player_data[pid_j]
             match_name = f"{data_i['Player']} vs {data_j['Player']}"
+            if is_match_excluded(rules, pid_i, pid_j):
+                match_results[data_i["Player"]][match_name] = "対戦なし"
+                match_results[data_j["Player"]][match_name] = "対戦なし"
+                continue
             handicap_ij = handicaps.get((pid_j, pid_i), 0)
             handicap_ji = handicaps.get((pid_i, pid_j), 0)
             is_total_only = frozenset([pid_i, pid_j]) in total_only_set

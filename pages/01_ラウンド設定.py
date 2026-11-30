@@ -133,7 +133,7 @@ def run():
     # 参加者が変わったら、前回ラウンドの値を初期値として読み直す。
     if st.session_state.get("handicap_participants") != participant_signature:
         for key in list(st.session_state):
-            if isinstance(key, str) and key.startswith(("h1to2_", "h2to1_", "total_only_")):
+            if isinstance(key, str) and key.startswith(("h1to2_", "h2to1_", "total_only_", "match_enabled_")):
                 del st.session_state[key]
         st.session_state.handicaps = {}
         st.session_state.handicap_participants = participant_signature
@@ -164,12 +164,15 @@ def run():
                 )
                 
             st.write(f"#### {player1} vs {player2}")
+            match_enabled = st.checkbox("マッチ戦を行う", value=True,
+                                        key=f"match_enabled_{player1_id}_{player2_id}")
             
             col1, col2 = st.columns(2)
             with col1:
                 h1to2 = st.number_input(
                     f"{player1} → {player2} ハンディキャップ",
                     min_value=-50, max_value=50, step=1, 
+                    disabled=not match_enabled,
                     value=st.session_state.handicaps[pair_key]["h1to2"],
                     key=f"h1to2_{player1_id}_{player2_id}"
                 )
@@ -179,6 +182,7 @@ def run():
                 h2to1 = st.number_input(
                     f"{player2} → {player1} ハンディキャップ",
                     min_value=-50, max_value=50, step=1,
+                    disabled=not match_enabled,
                     value=st.session_state.handicaps[pair_key]["h2to1"],
                     key=f"h2to1_{player1_id}_{player2_id}"
                 )
@@ -186,6 +190,7 @@ def run():
                 
             total_only = st.checkbox(
                 "この組み合わせはトータルスコアのみで対戦",
+                disabled=not match_enabled,
                 value=st.session_state.handicaps[pair_key]["total_only"],
                 key=f"total_only_{player1_id}_{player2_id}"
             )
@@ -194,6 +199,7 @@ def run():
             # この対戦カードのハンディキャップ情報を保存
             match_handicaps.append({
                 "player1": player1,
+                "match_enabled": match_enabled,
                 "player2": player2,
                 "handicap_1_to_2": h1to2,
                 "handicap_2_to_1": h2to1,
@@ -225,6 +231,10 @@ def run():
                     'rule_settings': get_default_rules(supabase),
                 }
                 member_ids = [member_dict[name] for name in selected_members]
+                round_data['rule_settings']['excluded_match_pairs'] = [
+                    [member_dict[match['player1']], member_dict[match['player2']]]
+                    for match in match_handicaps if not match['match_enabled']
+                ]
                 handicap_records = [
                     {
                         'player_1_id': member_dict[match['player1']],

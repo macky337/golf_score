@@ -40,7 +40,19 @@ def normalize_rules(value=None):
             if len(candidate) == len(default) and all(isinstance(item, int) for item in candidate):
                 rules[key] = list(candidate)
     rules["match_win_points"] = max(1, abs(rules["match_win_points"]))
+    pairs = value.get("excluded_match_pairs", [])
+    if "excluded_match_pairs" in value and isinstance(pairs, list):
+        rules["excluded_match_pairs"] = [
+            list(pair) for pair in pairs
+            if isinstance(pair, (list, tuple)) and len(pair) == 2
+            and all(type(pid) is int for pid in pair) and pair[0] != pair[1]
+        ]
     return rules
+
+
+def is_match_excluded(rules, player1, player2):
+    return any(set(pair) == {player1, player2}
+               for pair in (rules or {}).get("excluded_match_pairs", []))
 
 
 def rules_for_round(round_data=None):
