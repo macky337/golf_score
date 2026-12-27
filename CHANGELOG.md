@@ -1,5 +1,11 @@
 # 変更履歴
 
+## [2026-12-27] v1.0.330
+
+### 更新
+
+- test: cover two-player scoring and save flow
+
 ## [2026-12-01] v1.0.329
 
 ### 更新
